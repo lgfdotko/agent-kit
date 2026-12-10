@@ -1,5 +1,7 @@
 # agent-kit
 
+简体中文 | [English](README.en.md)
+
 个人跨 Agent 通用规则与 Skill 套件（Single Source of Truth），面向 **Antigravity (AGY)**、**Codex** 和 **DeepSeek Harness (`dsh`)**——让强模型像靠谱的资深工程师一样**会汇报、先对齐、重实证、可回退、安全提交**。
 
 ---
