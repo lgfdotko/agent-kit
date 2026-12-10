@@ -1,0 +1,10 @@
+# External Unmodified Upstream Skills Manifest
+#
+# Use this file ONLY for community skills you want to adopt verbatim without
+# local edits. Adapted/customized skills live directly under ./skills/.
+#
+# Suggested format (for manual sync or `npx skills add` / git clone):
+#   <repo-url> <skill-name> <pinned-ref>
+#
+# Example (commented out):
+#   https://github.com/example/skills.git some-skill v1.0.0
