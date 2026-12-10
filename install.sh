@@ -236,16 +236,21 @@ if has_begin:
             f.write(new_text)
     sys.exit(0)
 
-# File exists with user content and no managed block yet -> backup once, then append
-ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
-backup = f"{dst}.bak.{ts}"
-sep = "\n\n" if existing.strip() else ""
-new_text = existing.rstrip("\n") + sep + managed_block
-print(f"{prefix('plan')} backup {dst} -> {backup} and append managed block ({label})")
-if not dry_run:
-    shutil.copy2(dst, backup)
-    with open(dst, "w", encoding="utf-8") as f:
-        f.write(new_text)
+# File exists without managed block yet -> backup only if non-empty, then append
+if existing.strip():
+    ts = datetime.datetime.now().strftime("%Y%m%d-%H%M%S")
+    backup = f"{dst}.bak.{ts}"
+    new_text = existing.rstrip("\n") + "\n\n" + managed_block
+    print(f"{prefix('plan')} backup {dst} -> {backup} and append managed block ({label})")
+    if not dry_run:
+        shutil.copy2(dst, backup)
+        with open(dst, "w", encoding="utf-8") as f:
+            f.write(new_text)
+else:
+    print(f"{prefix('plan')} populate empty {dst} with managed block ({label})")
+    if not dry_run:
+        with open(dst, "w", encoding="utf-8") as f:
+            f.write(managed_block)
 PY
     local rc=$?
     if ((rc == 2)); then
