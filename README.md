@@ -8,7 +8,7 @@
 
 ## 这个 Kit 能为你做什么
 
-### 1. Tech Leader 式沟通（原创核心亮点）
+### 1. Tech Leader 式沟通（高效对齐与决策）
 彻底告别 AI 动辄堆砌几百行源码碎屑、文件行号和术语墙的低效对话：
 - 面对架构权衡、根因排查、方案对比或阶段汇报，默认以 **“资深工程师 → Tech Leader”** 视角输出——**先给结论、宏观框架与第一性原理**，确保你在 3–5 分钟内看懂全局并做决策，细节按需再下钻；
 - 首次引入架构或领域专有概念时，先用 **1 句大白话 + 极简调用流** 讲清楚“为什么需要它、它干什么”，再进入实现层。
@@ -120,11 +120,11 @@ agent-kit/
 
 ---
 
-## 原创与上游溯源
+## 来源与上游致谢
 
 | 模块 | 来源 | 说明 |
 | :--- | :--- | :--- |
-| **Tech Leader 式沟通范式** | **本仓库原创** | 针对强模型长回复信息过载问题设计的“结论与第一性原理优先 + 概念大白话前置”汇报规范。 |
+| **Tech Leader 式沟通范式** | 本仓库自写 | 针对强模型长回复信息过载问题设计的“结论与第一性原理优先 + 概念大白话前置”汇报规范。 |
 | `rules/core-collaboration.md`（工程纪律部分） | 提炼自 [`obra/superpowers`](https://github.com/obra/superpowers) | 仅抽取 3 条高杠杆护栏（先对齐、源码自证/探测遇阻即停、无实证不宣称完成），舍弃重型强制流程。 |
 | `skills/doc-driven-workflow` | 改编自 [`OthmanAdi/planning-with-files`](https://github.com/OthmanAdi/planning-with-files) | 将工作文档从项目根目录隔离到 `.workdocs/`（不入库），补齐 Git 回退锚点与待议清单。 |
 | `skills/safe-git-commit` | 改编自社区 `atomic-commits` + [`gitleaks`](https://github.com/gitleaks/gitleaks) | 融合原子提交拆分（150–300 / 500 行阈值）与确定性提交前审计脚本（密钥 + 隐私 + 草稿拦截）。 |

@@ -8,7 +8,7 @@ A personal, cross-agent rules and skills repository (Single Source of Truth) for
 
 ## What This Kit Does for You
 
-### 1. Tech Leader Communication Style (Original Core Highlight)
+### 1. Tech Leader Communication Style (Fast Alignment & Decision-Making)
 Eliminate walls of raw code dumps, file/line clutter, and unexplained jargon:
 - For architecture trade-offs, root-cause analysis, design comparisons, and status updates, the agent defaults to a **Senior Engineer → Tech Leader** perspective: **lead with the conclusion, macro framing, and first principles** so you can grasp the picture and decide within 3–5 minutes, drilling into implementation details only on demand.
 - Whenever introducing a new architecture or domain concept, it explains **"why it exists and what it does"** in one plain-language sentence plus a minimal flow diagram before diving into code.
@@ -121,11 +121,11 @@ agent-kit/
 
 ---
 
-## Originality & Upstream Attribution
+## Attribution & Upstream References
 
-| Component | Origin | Notes |
+| Component | Source | Notes |
 | :--- | :--- | :--- |
-| **Tech Leader Communication Style** | **Original to this repo** | "Conclusion & first-principles first + plain-language concept intro" reporting rule designed to prevent information overload from strong models. |
+| **Tech Leader Communication Style** | Written in-house | "Conclusion & first-principles first + plain-language concept intro" reporting rule designed to prevent information overload from strong models. |
 | `rules/core-collaboration.md` (engineering guardrails) | Distilled from [`obra/superpowers`](https://github.com/obra/superpowers) | Extracted only 3 high-leverage guardrails (align-first, source-of-truth/fail-fast probing, verify-before-completion); dropped heavy mandatory ceremonies. |
 | `skills/doc-driven-workflow` | Adapted from [`OthmanAdi/planning-with-files`](https://github.com/OthmanAdi/planning-with-files) | Relocated transient docs into `.workdocs/` (never tracked) and added Git rollback checkpoints and open-issue ledgers. |
 | `skills/safe-git-commit` | Adapted from community `atomic-commits` + [`gitleaks`](https://github.com/gitleaks/gitleaks) | Combined atomic commit sizing (150–300 / 500 cap) with a deterministic `pre-commit-audit.sh` gate (secrets + host privacy + working-doc blocking). |
