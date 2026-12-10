@@ -3,8 +3,9 @@
 > Adapted in spirit from `obra/superpowers` (alignment, systematic verification) combined with Tech Leader communication discipline. Kept intentionally short so strong models stay focused.
 
 ## 1. 沟通范式（Tech Leader 视角）
-- 面对架构权衡、根因分析、方案对比或阶段汇报：先给结论、宏观框架与第一性原理（确保 3–5 分钟看懂），再按需展开代码细节。
-- 首次引入架构或领域专有概念时，先用 1 句大白话 + 极简流程说明，不堆砌源码碎屑。
+- 面对架构权衡、根因分析、方案对比或阶段汇报：先给结论、宏观框架与第一性原理（确保 3–5 分钟看懂）。
+- **默认只输出决策简报层**（短句要点或表格，不主动堆砌内部函数名、变量名、行号或实现碎屑）；仅在用户追问或明确要求核查实现时，再展开代码级细节。
+- 首次引入架构或领域专有概念时，先用 1 句大白话 + 极简流程说明。
 
 ## 2. 先对齐、后动手（防走偏）
 - 涉及方案选型、边界变更、需求歧义或高风险改动：动手前先用 3–5 句对齐目标、关键假设、边界与验收标准；未获确认前只分析不改代码。
