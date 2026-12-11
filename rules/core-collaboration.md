@@ -20,3 +20,4 @@
 ## 4. 专项工作流触发
 - 多轮复杂任务或一次性暴露 3+ 个高耦合问题：启用 `doc-driven-workflow` skill（过程工作文档统一放 `.workdocs/`，永不入库）。
 - 准备执行 `git commit`：必须启用 `safe-git-commit` skill；未经用户明确同意严禁 `git push`，不触碰约定外的外部目录。
+- 要求阅读、总结或概括论文时：必须先读取并遵循 `paper-brief-zh` skill，默认只输出四段中文简报；对同一篇论文的局部追问只展开所问细节。
