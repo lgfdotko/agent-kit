@@ -46,11 +46,12 @@ assert_not_exists() {
 # ===========================================================================
 FAKE_HOME="$TMP_ROOT/fake-home"
 mkdir -p "$FAKE_HOME/.agents/skills/ccf-existing" \
-         "$FAKE_HOME/.gemini" \
+         "$FAKE_HOME/.gemini/config/skills/agy-existing" \
          "$FAKE_HOME/.codex" \
          "$FAKE_HOME/.dsh"
 
 printf 'existing third-party skill\n' > "$FAKE_HOME/.agents/skills/ccf-existing/SKILL.md"
+printf 'existing agy skill\n' > "$FAKE_HOME/.gemini/config/skills/agy-existing/SKILL.md"
 printf '# My Existing AGY GEMINI.md\nKeep me untouched.\n' > "$FAKE_HOME/.gemini/GEMINI.md"
 printf '# My Existing Codex Rules\nDo not overwrite me.\n' > "$FAKE_HOME/.codex/AGENTS.md"
 printf '# My Existing dsh Rules\nKeep my dsh settings.\n' > "$FAKE_HOME/.dsh/AGENTS.md"
@@ -58,7 +59,10 @@ printf '# My Existing dsh Rules\nKeep my dsh settings.\n' > "$FAKE_HOME/.dsh/AGE
 echo "== Test 1: --dry-run makes zero changes =="
 "$INSTALLER" --home "$FAKE_HOME" --dry-run --with-global-gitignore >/dev/null
 assert_not_exists "$FAKE_HOME/.agents/skills/doc-driven-workflow" "dry-run must not link skills"
+assert_not_exists "$FAKE_HOME/.agents/skills/paper-brief-zh" "dry-run must not link paper-brief-zh"
 assert_not_exists "$FAKE_HOME/.gemini/config/rules/agent-kit-core.md" "dry-run must not link AGY rule"
+assert_not_exists "$FAKE_HOME/.gemini/config/skills/doc-driven-workflow" "dry-run must not link AGY skills"
+assert_not_exists "$FAKE_HOME/.gemini/config/skills/paper-brief-zh" "dry-run must not link AGY paper-brief-zh"
 assert_eq "$(grep -c 'BEGIN agent-kit' "$FAKE_HOME/.codex/AGENTS.md" || true)" "0" "dry-run must not edit Codex AGENTS.md"
 assert_not_exists "$FAKE_HOME/.config/git/ignore" "dry-run must not create global gitignore"
 
@@ -66,8 +70,13 @@ echo "== Test 2: non-destructive install preserves existing content =="
 "$INSTALLER" --home "$FAKE_HOME" --with-global-gitignore >/dev/null
 assert_file_exists "$FAKE_HOME/.agents/skills/doc-driven-workflow/SKILL.md" "doc-driven-workflow linked"
 assert_file_exists "$FAKE_HOME/.agents/skills/safe-git-commit/SKILL.md" "safe-git-commit linked"
+assert_file_exists "$FAKE_HOME/.agents/skills/paper-brief-zh/SKILL.md" "paper-brief-zh linked"
 assert_eq "$(cat "$FAKE_HOME/.agents/skills/ccf-existing/SKILL.md")" "existing third-party skill" "existing skill untouched"
 assert_file_exists "$FAKE_HOME/.gemini/config/rules/agent-kit-core.md" "AGY rule symlinked"
+assert_file_exists "$FAKE_HOME/.gemini/config/skills/doc-driven-workflow/SKILL.md" "AGY doc-driven-workflow linked"
+assert_file_exists "$FAKE_HOME/.gemini/config/skills/safe-git-commit/SKILL.md" "AGY safe-git-commit linked"
+assert_file_exists "$FAKE_HOME/.gemini/config/skills/paper-brief-zh/SKILL.md" "AGY paper-brief-zh linked"
+assert_eq "$(cat "$FAKE_HOME/.gemini/config/skills/agy-existing/SKILL.md")" "existing agy skill" "existing AGY skill untouched"
 assert_eq "$(grep -c 'Keep me untouched' "$FAKE_HOME/.gemini/GEMINI.md")" "1" "AGY GEMINI.md untouched"
 assert_eq "$(grep -c 'Do not overwrite me' "$FAKE_HOME/.codex/AGENTS.md")" "1" "Codex user rules preserved"
 assert_eq "$(grep -c 'BEGIN agent-kit:core-collaboration' "$FAKE_HOME/.codex/AGENTS.md")" "1" "Codex marker injected"
@@ -87,23 +96,32 @@ echo "== Test 4: --uninstall cleanly restores original files =="
 "$INSTALLER" --home "$FAKE_HOME" --uninstall --with-global-gitignore >/dev/null
 assert_not_exists "$FAKE_HOME/.agents/skills/doc-driven-workflow" "doc-driven-workflow unlinked"
 assert_not_exists "$FAKE_HOME/.agents/skills/safe-git-commit" "safe-git-commit unlinked"
+assert_not_exists "$FAKE_HOME/.agents/skills/paper-brief-zh" "paper-brief-zh unlinked"
 assert_not_exists "$FAKE_HOME/.gemini/config/rules/agent-kit-core.md" "AGY rule unlinked"
+assert_not_exists "$FAKE_HOME/.gemini/config/skills/doc-driven-workflow" "AGY doc-driven-workflow unlinked"
+assert_not_exists "$FAKE_HOME/.gemini/config/skills/safe-git-commit" "AGY safe-git-commit unlinked"
+assert_not_exists "$FAKE_HOME/.gemini/config/skills/paper-brief-zh" "AGY paper-brief-zh unlinked"
 assert_eq "$(cat "$FAKE_HOME/.agents/skills/ccf-existing/SKILL.md")" "existing third-party skill" "third-party skill intact after uninstall"
+assert_eq "$(cat "$FAKE_HOME/.gemini/config/skills/agy-existing/SKILL.md")" "existing agy skill" "existing AGY skill intact after uninstall"
 assert_eq "$(cat "$FAKE_HOME/.codex/AGENTS.md")" $'# My Existing Codex Rules\nDo not overwrite me.' "Codex AGENTS.md restored cleanly"
 assert_eq "$(cat "$FAKE_HOME/.dsh/AGENTS.md")" $'# My Existing dsh Rules\nKeep my dsh settings.' "dsh AGENTS.md restored cleanly"
 assert_eq "$(grep -c '\.workdocs/' "$FAKE_HOME/.config/git/ignore" || true)" "0" "global gitignore block removed"
 
 echo "== Test 5: conflict protection never overwrites foreign skill =="
 CONFLICT_HOME="$TMP_ROOT/conflict-home"
-mkdir -p "$CONFLICT_HOME/.agents/skills/safe-git-commit"
+mkdir -p "$CONFLICT_HOME/.agents/skills/safe-git-commit" \
+         "$CONFLICT_HOME/.gemini/config/skills/paper-brief-zh"
 printf 'custom user version\n' > "$CONFLICT_HOME/.agents/skills/safe-git-commit/SKILL.md"
+printf 'custom agy version\n' > "$CONFLICT_HOME/.gemini/config/skills/paper-brief-zh/SKILL.md"
 set +e
-"$INSTALLER" --home "$CONFLICT_HOME" --only skills >/dev/null 2>&1
+"$INSTALLER" --home "$CONFLICT_HOME" --only skills,agy >/dev/null 2>&1
 rc=$?
 set -e
 assert_eq "$rc" "2" "installer returns exit 2 on conflict"
 assert_eq "$(cat "$CONFLICT_HOME/.agents/skills/safe-git-commit/SKILL.md")" "custom user version" "foreign skill not overwritten"
+assert_eq "$(cat "$CONFLICT_HOME/.gemini/config/skills/paper-brief-zh/SKILL.md")" "custom agy version" "foreign AGY skill not overwritten"
 assert_file_exists "$CONFLICT_HOME/.agents/skills/doc-driven-workflow/SKILL.md" "non-conflicting skill still linked"
+assert_file_exists "$CONFLICT_HOME/.gemini/config/skills/safe-git-commit/SKILL.md" "non-conflicting AGY skill still linked"
 
 # ===========================================================================
 # Part 2: pre-commit-audit.sh tests

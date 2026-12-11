@@ -2,8 +2,10 @@
 # Non-destructive cross-agent installer for agent-kit (AGY / Codex / dsh).
 #
 # Guarantees:
-#   - Skills: per-skill symlink into ~/.agents/skills/<name>; NEVER links the
-#     whole directory and NEVER overwrites an existing unrelated skill.
+#   - Skills: per-skill symlink into ~/.agents/skills/<name> (canonical, read
+#     by Codex / dsh) and ~/.gemini/config/skills/<name> (for AGY, which does
+#     not read ~/.agents/skills globally); NEVER links the whole directory and
+#     NEVER overwrites an existing unrelated skill.
 #   - AGY rule: dedicated symlink ~/.gemini/config/rules/agent-kit-core.md;
 #     NEVER touches ~/.gemini/GEMINI.md or other rule files.
 #   - Codex / dsh rules: idempotent BEGIN/END managed marker block in
@@ -329,7 +331,7 @@ MODE_LABEL="INSTALL"
 ((DRY_RUN == 1)) && MODE_LABEL="$MODE_LABEL (DRY-RUN)"
 log_info "Mode: $MODE_LABEL | Target HOME: $TARGET_HOME"
 
-# 1. Shared Skills (~/.agents/skills/<name>) — natively discovered by AGY, Codex, dsh
+# 1. Shared Skills (~/.agents/skills/<name>) — natively discovered by Codex, dsh
 if target_enabled "skills"; then
     for skill_dir in "$SKILLS_SRC_DIR"/*; do
         [[ -d "$skill_dir" && -f "$skill_dir/SKILL.md" ]] || continue
@@ -338,10 +340,16 @@ if target_enabled "skills"; then
     done
 fi
 
-# 2. AGY (Antigravity) global rule — dedicated file in ~/.gemini/config/rules/
+# 2. AGY (Antigravity) global rule & skills — dedicated symlinks in ~/.gemini/config/
+#    Antigravity reads global skills from ~/.gemini/config/skills/ (not ~/.agents/skills/).
 if target_enabled "agy"; then
     if [[ -d "$TARGET_HOME/.gemini" || "$EXPLICIT_ONLY" == "1" ]]; then
         manage_symlink "$RULE_SRC" "$TARGET_HOME/.gemini/config/rules/agent-kit-core.md" "AGY global rule"
+        for skill_dir in "$SKILLS_SRC_DIR"/*; do
+            [[ -d "$skill_dir" && -f "$skill_dir/SKILL.md" ]] || continue
+            skill_name=$(basename "$skill_dir")
+            manage_symlink "$skill_dir" "$TARGET_HOME/.gemini/config/skills/$skill_name" "AGY global skill: $skill_name"
+        done
     else
         log_skip "AGY directory $TARGET_HOME/.gemini not found (use --only agy to create)"
     fi
