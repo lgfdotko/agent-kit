@@ -30,8 +30,12 @@
 - 禁止盲目 `git add -A`，按单一逻辑职责拆分为易审、可 `bisect` 的原子提交（核心代码甜区 **150–300 行**、提醒 **400 行**、硬上限 **500 行**；原子可编译优先，纯测试/文档独立计数）；
 - 每次提交前由确定性脚本 [`pre-commit-audit.sh`](skills/safe-git-commit/scripts/pre-commit-audit.sh) 自动扫描暂存区，硬拦截 **密钥凭证**（优先调用 `gitleaks` + 内置正则兜底）、**宿主机路径/用户名/邮箱隐私** 以及 **`.workdocs/` 与临时草稿文件**；未经明确授权严禁 `git push`。
 
-### 6. 一处维护，AGY / Codex / `dsh` 无损同步
-- 所有 Skill 严格遵循 [Agent Skills (`SKILL.md`)](https://agentskills.io) 开放标准，统一挂载至 `~/.agents/skills/`，三家原生共享；
+### 6. 一分钟论文简报（`paper-brief-zh`）
+- 阅读、总结或概括论文时，默认输出 300–400 字的四段中文简报（**研究背景 / 现有工作不足 / 本文的核心洞察与思路 / 实验结果与对比**），核对数值、对比基线与图/表/页码出处，不补造证据；
+- 第四段结束即收束，等用户追问再按需展开细节。
+
+### 7. 一处维护，AGY / Codex / `dsh` 无损同步
+- 所有 Skill 严格遵循 [Agent Skills (`SKILL.md`)](https://agentskills.io) 开放标准，统一按目标软链至 `~/.agents/skills/`（Codex / `dsh`）与 `~/.gemini/config/skills/`（AGY 全局目录），三家共享同一真源且无重复加载；
 - 安装器 [`install.sh`](install.sh) 支持 `--dry-run` 预演与 `--uninstall` 无损还原，**绝不覆盖你原有的第三方 Skill 或自定义 `AGENTS.md` / `GEMINI.md`**。
 
 ---
@@ -79,6 +83,8 @@ agent-kit/
 │   ├── doc-driven-workflow/                    # 工作文档驱动工作流（.workdocs/ 隔离）
 │   │   ├── SKILL.md
 │   │   └── references/workdoc-template.md
+│   ├── paper-brief-zh/                         # 论文一分钟四段中文简报
+│   │   └── SKILL.md
 │   └── safe-git-commit/                        # 原子提交规范 + 确定性提交前审计
 │       ├── SKILL.md
 │       └── scripts/pre-commit-audit.sh
@@ -92,7 +98,7 @@ agent-kit/
 
 | 仓库来源 | AGY (Antigravity) | Codex | dsh (DeepSeek Harness) | 防覆盖机制 |
 | :--- | :--- | :--- | :--- | :--- |
-| `skills/<name>/` | `~/.agents/skills/<name>` | *(共用)* | *(共用)* | 逐子目录软链接；遇到同名非本仓目录自动跳过并报冲突 |
+| `skills/<name>/` | `~/.gemini/config/skills/<name>` | `~/.agents/skills/<name>` | *(共用 `~/.agents/skills/<name>`)* | 逐子目录软链接；遇到同名非本仓目录自动跳过并报冲突 |
 | `rules/core-collaboration.md` | `~/.gemini/config/rules/agent-kit-core.md` | `~/.codex/AGENTS.md` | `~/.dsh/AGENTS.md` | AGY 用独立文件软链接（不碰 `GEMINI.md`）；Codex / `dsh` 用 `BEGIN/END` 托管标记块追加/原地刷新，非空原文件首次修改前自动留 `.bak` |
 
 ---
@@ -127,4 +133,5 @@ agent-kit/
 | **Tech Leader 式沟通范式** | 本仓库自写 | 针对强模型长回复信息过载问题设计的“结论与第一性原理优先 + 概念大白话前置”汇报规范。 |
 | `rules/core-collaboration.md`（工程纪律部分） | 提炼自 [`obra/superpowers`](https://github.com/obra/superpowers) | 仅抽取 3 条高杠杆护栏（先对齐、源码自证/探测遇阻即停、无实证不宣称完成），舍弃重型强制流程。 |
 | `skills/doc-driven-workflow` | 改编自 [`OthmanAdi/planning-with-files`](https://github.com/OthmanAdi/planning-with-files) | 将工作文档从项目根目录隔离到 `.workdocs/`（不入库），补齐 Git 回退锚点与待议清单。 |
+| `skills/paper-brief-zh` | 本仓库自写 | 一分钟四段中文论文简报规范（背景、不足、洞察与思路、带出处的实验对比），默认收束、追问再展开。 |
 | `skills/safe-git-commit` | 改编自社区 `atomic-commits` + [`gitleaks`](https://github.com/gitleaks/gitleaks) | 融合原子提交拆分（150–300 / 500 行阈值）与确定性提交前审计脚本（密钥 + 隐私 + 草稿拦截）。 |

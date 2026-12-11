@@ -30,8 +30,12 @@ Eliminate walls of raw code dumps, file/line clutter, and unexplained jargon:
 - Forbids blanket `git add -A`; splits work into single-responsibility, bisectable atomic commits (core-code sweet spot **150–300 lines**, warning **400**, hard cap **500**; atomic buildability takes precedence, and pure tests/docs are counted separately).
 - Runs a deterministic audit script ([`pre-commit-audit.sh`](skills/safe-git-commit/scripts/pre-commit-audit.sh)) before every commit to block **secrets/credentials** (`gitleaks` + regex fallback), **host paths/usernames/emails**, and **`.workdocs/` or scratch files** (`HANDOFF*`, `NOTES*`, date-stamped drafts, etc.). Never runs `git push` without explicit approval.
 
-### 6. One Source of Truth Across AGY, Codex, and `dsh`
-- Follows the open [Agent Skills (`SKILL.md`)](https://agentskills.io) specification so skills share `~/.agents/skills/` natively across all three agents.
+### 6. One-Minute Paper Brief (`paper-brief-zh`)
+- When reading or summarizing a paper, defaults to a concise 300–400-character four-section Chinese brief (**Background / Limitations of Prior Work / Core Insight & Approach / Experimental Results & Comparisons**) grounded in verified numbers, baselines, and figure/table/page citations.
+- Stops cleanly after section 4 and expands specific details only on follow-up questions.
+
+### 7. One Source of Truth Across AGY, Codex, and `dsh`
+- Follows the open [Agent Skills (`SKILL.md`)](https://agentskills.io) specification, symlinking each skill from this single repo into `~/.agents/skills/` (Codex / `dsh`) and `~/.gemini/config/skills/` (AGY's global skill directory) with zero duplication.
 - [`install.sh`](install.sh) supports `--dry-run` preview and `--uninstall` clean restoration—**never overwriting pre-existing third-party skills or existing `AGENTS.md` / `GEMINI.md` files**.
 
 ---
@@ -80,6 +84,8 @@ agent-kit/
 │   ├── doc-driven-workflow/                    # Working docs under .workdocs/ (never tracked)
 │   │   ├── SKILL.md
 │   │   └── references/workdoc-template.md
+│   ├── paper-brief-zh/                         # One-minute four-section Chinese paper brief
+│   │   └── SKILL.md
 │   └── safe-git-commit/                        # Atomic commits + deterministic pre-commit audit
 │       ├── SKILL.md
 │       └── scripts/pre-commit-audit.sh
@@ -93,7 +99,7 @@ agent-kit/
 
 | Source in `agent-kit` | AGY (Antigravity) | Codex | dsh (DeepSeek Harness) | Non-Destructive Mechanism |
 | :--- | :--- | :--- | :--- | :--- |
-| `skills/<name>/` | `~/.agents/skills/<name>` | *(shared)* | *(shared)* | Per-skill symlink; skips and warns if a foreign target already exists |
+| `skills/<name>/` | `~/.gemini/config/skills/<name>` | `~/.agents/skills/<name>` | *(shared `~/.agents/skills/<name>`)* | Per-skill symlink; skips and warns if a foreign target already exists |
 | `rules/core-collaboration.md` | `~/.gemini/config/rules/agent-kit-core.md` | `~/.codex/AGENTS.md` | `~/.dsh/AGENTS.md` | Dedicated file symlink for AGY (never touches `GEMINI.md`); idempotent `BEGIN/END` marker block in Codex/`dsh` with `.bak` backup before first non-empty edit |
 
 ---
@@ -128,4 +134,5 @@ agent-kit/
 | **Tech Leader Communication Style** | Written in-house | "Conclusion & first-principles first + plain-language concept intro" reporting rule designed to prevent information overload from strong models. |
 | `rules/core-collaboration.md` (engineering guardrails) | Distilled from [`obra/superpowers`](https://github.com/obra/superpowers) | Extracted only 3 high-leverage guardrails (align-first, source-of-truth/fail-fast probing, verify-before-completion); dropped heavy mandatory ceremonies. |
 | `skills/doc-driven-workflow` | Adapted from [`OthmanAdi/planning-with-files`](https://github.com/OthmanAdi/planning-with-files) | Relocated transient docs into `.workdocs/` (never tracked) and added Git rollback checkpoints and open-issue ledgers. |
+| `skills/paper-brief-zh` | Written in-house | One-minute four-section Chinese paper brief (background, gaps, core insight/approach, cited experimental comparisons); stops cleanly until follow-up. |
 | `skills/safe-git-commit` | Adapted from community `atomic-commits` + [`gitleaks`](https://github.com/gitleaks/gitleaks) | Combined atomic commit sizing (150–300 / 500 cap) with a deterministic `pre-commit-audit.sh` gate (secrets + host privacy + working-doc blocking). |
